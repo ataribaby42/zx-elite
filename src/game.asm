@@ -16947,7 +16947,7 @@ PitchRotationAngle:
 ; magnitude, or z mid byte >= $60 without +$26 bit 2.  Otherwise rotate the orientation
 ; by the player's roll/pitch, then by the object's own +$1D/+$1E counters (bit 7 =
 ; continuous, bit 6 = sign, low nibble = remaining steps), update the speed and move the
-; position along the vector at +9 (L_DD92).
+; position along the vector at +9 (MoveObjectAlongNose).
 ; On removal ReleaseTargetLocks releases the references to the slot given by ObjectLoopCounter, so
 ; callers outside the slot loop (L_77B0) depend on its current value.
 ; A removed object skips the orientation step.  For the dormant station, which
@@ -17033,7 +17033,7 @@ L_DD5D:
     POP IX                                     ; $DD6B: DD E1
     LD A,(IX+$1C)                              ; $DD6D: DD 7E 1C  acceleration
     AND A                                      ; $DD70: A7
-    JR Z,L_DD92                                ; $DD71: 28 1F  none: keep the speed
+    JR Z,MoveObjectAlongNose                   ; $DD71: 28 1F  none: keep the speed
     LD B,(IX+$1B)                              ; $DD73: DD 46 1B
     ADD A,B                                    ; $DD76: 80  speed + acceleration
     BIT 7,A                                    ; $DD77: CB 7F  negative: stop
@@ -17056,7 +17056,7 @@ L_DD8F:
 ; VERIFIED: Move: C = speed (+$1B); MoveCoordinateAlongNose for x, y and z (IY = instance).
 ; Each coordinate changes by about Z-axis component * speed / 64 / 256 (rounded up).
 ; IX and IY preserved.
-L_DD92:
+MoveObjectAlongNose:
     PUSH IX                                    ; $DD92: DD E5
     PUSH IY                                    ; $DD94: FD E5
     LD C,(IX+$1B)                              ; $DD96: DD 4E 1B  C = speed
@@ -19305,6 +19305,9 @@ LaserTriggerHeld:
 ; +$25 is 0 (the player); $B4 for scoopable objects (+$26 bit 1: set with $0A on the
 ; canisters, capsules, splinters and alloy plates launched from a parent by L_F592 and
 ; L_F5B8, and on orphaned Thargons at L_F80C).
+; realsizes=yes replaces only the radius selection and axis checks: missile contact
+; keeps 40 (+256 when aimed at the player), and only canisters use scoop radius 90.
+; The compact axis loop preserves BC, IX and IY. See tools/check_real_sizes.py.
 ; Scoopable objects below the player (y < 0) with FuelScoopsFitted are removed
 ; (energy 0, ReleaseTargetLocks) and, if CargoFreeSpace is nonzero, added through
 ; ScoopCargoItem: commodity (blueprint +0 >> 4) + 1 (capsule slaves, alloy plate
@@ -19319,6 +19322,10 @@ HandleObjectContact:
     LD A,(PlayerDeadFlag)                      ; $EA51: 3A 7A 70  nonzero: player dying, skip
     AND A                                      ; $EA54: A7
     RET NZ                                     ; $EA55: C0
+assert $-GameImage = RealSizesContactStart-GameLoadAddress
+IF REAL_SIZES
+    RealSizesContactCode
+ELSE
     LD D,$00                                   ; $EA56: 16 00  D = 0: radius below 256
     LD E,(IY+$01)                              ; $EA58: FD 5E 01  blueprint +1: radius
     BIT 0,(IX+$26)                             ; $EA5B: DD CB 26 46  missile?
@@ -19349,6 +19356,8 @@ L_EA71:
     LD A,(IX+$08)                              ; $EA8E: DD 7E 08  z sign byte bits 0..6 must be clear
     AND $7F                                    ; $EA91: E6 7F
     RET NZ                                     ; $EA93: C0
+ENDIF
+assert $-GameImage = RealSizesContactLimit-GameLoadAddress
     BIT 1,(IX+$26)                             ; $EA94: DD CB 26 4E
     JR Z,TestStationDocking                    ; $EA98: 28 3E  not scoopable: station or collision
     BIT 7,(IX+$05)                             ; $EA9A: DD CB 05 7E  y sign: object below the player?
@@ -21360,6 +21369,7 @@ ENDIF
 
 ; VERIFIED: A=selected child type, IX=parent. Create the child at its parent position/orientation.
 ; Adjust launch orientation only for a non-station parent, then inherit parent hostility.
+; stationrandomlaunchfix=yes also moves station children ahead of the port; other parents keep their spawn position.
 ; On success IX=child, IY=parent and Z is set; NZ reports allocation failure.
 LaunchSelectedShip:
     assert SelectParentLaunchType-GameImage = ParentLaunchSelectionStart-$6048
@@ -21369,7 +21379,13 @@ LaunchSelectedShip:
     POP IY                                     ; $F475: FD E1  IY = parent
     RET NZ                                     ; $F477: C0
     BIT 2,(IY+$26)                             ; $F478: FD CB 26 56  parent +$26 bit 2: a station
+assert $-GameImage = StationLaunchPlacementHookStart-GameLoadAddress
+IF STATION_RANDOM_LAUNCH_FIX
+    CALL StationLaunchPlaceChild
+ELSE
     CALL Z,AdjustChildLaunchOrientation        ; $F47C: CC 8A F4  turn the child unless a station launched it
+ENDIF
+assert $-GameImage = StationLaunchPlacementHookLimit-GameLoadAddress
     BIT 2,(IY+$21)                             ; $F47F: FD CB 21 56  parent hostile?
     RET Z                                      ; $F483: C8
     SET 2,(IX+$21)                             ; $F484: DD CB 21 D6  the child inherits the hostility bit
@@ -21382,7 +21398,15 @@ LaunchSelectedShip:
 ; (InstanceAxisY) components and reverse the side axis (InstanceAxisX), a half turn.
 ; Toggle 0 (L_F4BB): a quarter turn, new forward = -old up and new up = old forward.
 ; Only the high bytes of the axis words are moved; the fraction bytes stay in place.
+; stationrandomlaunchfix=yes loops these same three transformations in 56 bytes,
+; preserving BC and DE, and uses the remaining area for StationLaunchPlaceChild.
+; Evidence: tools/check_station_random_launch_fix.py compares both branches and
+; the complete hermit, Thargon, missile, capsule, cargo and debris spawn paths.
 AdjustChildLaunchOrientation:
+assert $-GameImage = StationLaunchPlacementStart-GameLoadAddress
+IF STATION_RANDOM_LAUNCH_FIX
+    StationLaunchPlacementCode
+ELSE
     LD A,(ChildLaunchOrientationToggle)        ; $F48A: 3A C9 F2
     XOR $01                                    ; $F48D: EE 01  toggle bit 0
     LD (ChildLaunchOrientationToggle),A        ; $F48F: 32 C9 F2  store the new toggle value
@@ -21428,6 +21452,8 @@ L_F4BB:
     LD (IX+$0E),A                              ; $F4DF: DD 77 0E
     LD (IX+$14),B                              ; $F4E2: DD 70 14  up z := old forward z
     RET                                        ; $F4E5: C9
+ENDIF
+assert $-GameImage = StationLaunchPlacementLimit-GameLoadAddress
 
 ; VERIFIED: Tilt the forward axis (InstanceAxisZ) by small random x and y components:
 ; high bytes +$0A and +$0C = NextRandomByte AND $87 (random sign, magnitude 0..7 of 127),
@@ -24254,6 +24280,7 @@ defc L_DCA3 = RenormaliseOrientationVector
 defc L_DCDE = RollRotationAngle
 defc L_DCDF = PitchRotationAngle
 defc L_DCE0 = MoveObject
+defc L_DD92 = MoveObjectAlongNose
 defc L_DDAB = MoveCoordinateAlongNose
 defc L_DDD6 = ScaleComponentBySpeed
 defc L_DDF8 = AddToCoordinate

@@ -49,7 +49,7 @@ For command-line options, run `make.bat` directly. It forwards arguments to
 | `laser` | `original`, `single` | `original` | Keeps the original laser beams, or draws one centred beam with the original random endpoint wiggle. |
 | `font` | `128`, `48`, `128fix`, `128fix_ecm_s` | `128` | Selects the font and instrument glyphs; see the descriptions below. |
 | `scannerpixelfix` | `no`, `yes` | `no` | `yes` preserves the scanner pixel overlapped by the ECM indicator, both when ECM is on and when it is off. |
-| `stationrandomlaunchfix` | `no`, `yes` | `no` | `yes` allows both Cobra and Python traders to launch from stations while preserving police Viper, rock hermit fighter and Thargon choices and RNG advancement. |
+| `stationrandomlaunchfix` | `no`, `yes` | `no` | Allow both Cobra and Python station traders and place station-launched ships about 288 units along the station's forward axis, ahead of the docking port. Preserve ship choices, RNG advancement and all non-station, missile, capsule, cargo and debris spawn positions. |
 | `stationslotfix` | `no`, `yes` | `no` | `yes` turns the station's docking slot towards the planet centre when the station appears after a hyperspace jump. In the original, turns made after the arrival leave the slot misaligned, and in 464 systems of galaxies 2, 4, 6 and 7 the slot faces directly away from the planet. Uses free bytes in the game image. |
 | `fuelfix` | `no`, `yes` | `no` | `yes` recomputes the fuel price on the equipment screen and the FU fuel bar at launch from the current fuel. In the original both keep old values after loading a saved commander: after a reset and reload, fuel costs 0.0 and the FU bar shows a full tank whatever the loaded fuel. The price follows the original formula: twice the system's economy number plus the missing tenths of a light year, in tenths of a credit, and 0 for a full tank. Uses free bytes in the game image. |
 | `hyperspacedockingfix` | `no`, `yes` | `no` | `yes` lets you dock again after a refused H or G press. In the original any press, even one the game refuses (while docked, G alone, no galactic hyperdrive, the current system, out of range), prevents docking with the station or the docking computer until the next hyperspace arrival. With `yes` only an accepted jump does so, from its countdown to the end of the arrival tunnel. Changes two bytes in place. |
@@ -65,6 +65,7 @@ For command-line options, run `make.bat` directly. It forwards arguments to
 | `rotationdriftfix` | `no`, `yes` | `no` | Prevent roll/pitch reversal drift of planet, sun and object positions; automatically enable `competitionremove=yes` and reuse the reclaimed code. See [rotation drift fix](docs/ROTATION-DRIFT-FIX.md). |
 | `dockingrotation` | `no`, `yes` | `no` | Require the docking slot to be approximately horizontal for manual docking, including upside-down alignment; otherwise apply the original scrape damage. Automatically enable only `competitionremove=yes`, overriding explicit `no`; `rotationdriftfix` remains independent. See [docking rotation](docs/DOCKING-ROTATION.md). |
 | `trafficcontrol` | `no`, `yes` | `no` | Suppress random Cobra/Python station launches while S is lit and Chebyshev distance to the station centre is less than 1024 units. Police and special launches are unchanged; no dependencies or extra RAM. See [traffic control](docs/TRAFFIC-CONTROL.md). |
+| `realsizes` | `no`, `yes` | `no` | Scale missile models to 30% and cargo canisters to 50%, including target size, face origins and drawing/detail distances. Preserve missile proximity fuzes; halve only the canister scoop range (180 to 90). See [real sizes](docs/REAL-SIZES.md). |
 | `verify` | `yes`, `no` | `yes` | `yes` requires byte-for-byte identity with the original TAP. `no` allows modified game bytes; TAP structure, metadata, checksums and assembler memory bounds remain mandatory. |
 | `tapfile` | A plain filename ending in `.tap` | `elite-128k.tap` | Names the output file inside `release/`. No directory paths are accepted. Quote an argument containing spaces, such as `"tapfile=My Elite.tap"`. Internal TAP headers are unchanged. |
 
@@ -196,6 +197,7 @@ assembled payloads; game origin and entry are checked against the linker map.
 | `tools/run_runtime_scenarios.py` | Reproduce docked, flight, trading and hyperspace traces without screenshots |
 | `tools/check_graphics.py` | Targeted execution checks of font and cockpit routines |
 | `src/station-random-launch-fix.asm` | Optional station trader fix within the original 38-byte launch selector |
+| `src/station-launch-placement.asm` | Station-only launch offset; compact equivalent child rotations reuse the existing 92-byte area |
 | `tools/check_station_random_launch_fix.py` | Exhaustive station/police/hermit RNG tests and actual child allocation regressions in 48K memory |
 | `src/station-slot-fix.asm` | Optional station docking-slot fix; three macros placed in free areas of the image |
 | `tools/check_station_slot_fix.py` | Station switch-on geometries, all 2,048 hyperspace arrivals, unchanged paths and optional 48K ROM-load runs |
@@ -219,6 +221,8 @@ assembled payloads; game origin and entry are checked against the linker map.
 | `src/competition-remove.asm` | Optional removal of the post-save security number; reclaimed space can host rotation helpers |
 | `src/rotation-drift-fix.asm` | Optional reversible position rotations and exact coordinate products, using security-number space |
 | `src/docking-rotation.asm` | Optional manual docking roll check; 18 bytes in the rotation fix's existing padding |
+| `src/real-sizes.asm` | Optional missile/canister scales and contact selection, without extra RAM |
+| `tools/check_real_sizes.py` | Geometry, rendering transition, contact boundaries and missile guidance in ZX Spectrum 48K |
 | `src/traffic-control.asm` | Optional near-station trader suppression; 13 unused bytes and a compact equivalent of the existing AI proximity test |
 | `tools/check_traffic_control.py` | Chebyshev boundaries, every RNG seed, police, full allocation, equivalent proximity/steering and optional 48K ROM-load checks |
 | `tools/check_randomized_spawn.py` | The ship loader for every blueprint against the original and a model, every encounter for all 65,536 RNG states in each government, and an optional 48K ROM-load run |

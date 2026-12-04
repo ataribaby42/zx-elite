@@ -480,7 +480,7 @@ Entry with PitchRotationAngle = A.
 Rotate the orientation by the object's angles (RotateOrientationComponent x3).
 Add +$1C (acceleration) to +$1B (speed), clamped to 0..blueprint +6 (x4 when +$21
 bit 0), then move along the vector at +9 by the speed."""),
-    0xDD92: (None, 'verified', """
+    0xDD92: ('MoveObjectAlongNose', 'verified', """
 Move: C = speed (+$1B); MoveCoordinateAlongNose for x, y and z (IY = instance).
 Each coordinate changes by about Z-axis component * speed / 64 / 256 (rounded up).
 IX and IY preserved."""),

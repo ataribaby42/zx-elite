@@ -1,6 +1,14 @@
 ; Build-time modification switches. The default reconstructs the original tape.
 ; Fixed machine memory-map boundary, not an address of a relocatable routine.
 defc GameLoadAddress = $6048
+IFNDEF REAL_SIZES
+    defc REAL_SIZES = 0
+ENDIF
+assert REAL_SIZES = 0 || REAL_SIZES = 1
+defc RealSizesContactStart = $EA56
+defc RealSizesContactLimit = $EA94
+INCLUDE "real-sizes.asm"
+
 IFNDEF SHIP_ADDER
     defc SHIP_ADDER = 0
 ENDIF
@@ -213,6 +221,13 @@ ENDIF
 ; Original fixed boundaries of the shared parent-ship launch selector.
 defc ParentLaunchSelectionStart = $F44A
 defc ParentLaunchSelectionLimit = $F470
+defc StationLaunchPlacementHookStart = $F47C
+defc StationLaunchPlacementHookLimit = $F47F
+defc StationLaunchPlacementStart = $F48A
+defc StationLaunchPlacementLimit = $F4E6
+IF STATION_RANDOM_LAUNCH_FIX
+    INCLUDE "station-launch-placement.asm"
+ENDIF
 
 ; Original, fixed boundaries of the instrument drawing code being replaced.
 defc CockpitIndicatorsStart = $A660

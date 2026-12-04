@@ -55,6 +55,7 @@ OPTIONS = (
     ('rotationdriftfix', ('no', 'yes')),
     ('dockingrotation', ('no', 'yes')),
     ('trafficcontrol', ('no', 'yes')),
+    ('realsizes', ('no', 'yes')),
 )
 NAMES = tuple(name for name, _ in OPTIONS)
 DEFAULT = tuple(values[0] for _, values in OPTIONS)
@@ -64,6 +65,7 @@ FINAL = ('adder', 'single', '48') + ALL_FIXES
 # Areas a fix replaces: Start/Limit constant prefixes in src/options.asm, with the
 # original addresses they must keep.
 FIX_PARTS = {
+    'realsizes': (('RealSizesContact',), [(0xEA56, 0xEA94)]),
     'trafficcontrol': (('TrafficControlHook', 'TrafficControlProximity', 'TrafficControlXY', 'TrafficControlZ'),
                        [(0xF871, 0xF876), (0xF882, 0xF8A2), (0x7818, 0x781F), (0x91CC, 0x91D2)]),
     'competitionremove': (('CompetitionSecurity', 'CompetitionParity'), [(0xD386, 0xD3E2), (0xD3F0, 0xD3FF)]),
@@ -74,7 +76,8 @@ FIX_PARTS = {
     'dockingrotation': (('DockingRotationHook', 'DockingRotationLoad', 'DockingRotationCompare',
                          'DockingRotationAccept'),
                         [(0xEB0A, 0xEB10), (0xD3DD, 0xD3E2), (0xD3F7, 0xD3FF), (0xD388, 0xD38E)]),
-    'stationrandomlaunchfix': (('ParentLaunchSelection',), [(0xF44A, 0xF470)]),
+    'stationrandomlaunchfix': (('ParentLaunchSelection', 'StationLaunchPlacementHook', 'StationLaunchPlacement'),
+                              [(0xF44A, 0xF470), (0xF47C, 0xF47F), (0xF48A, 0xF4E6)]),
     'stationslotfix': (('StationSwitchOnStore', 'StationSlotAlign', 'StationSlotRoof', 'StationSlotFinish'),
                        [(0x77CB, 0x77CE), (0xE88B, 0xE8CF), (0xAC56, 0xAC77), (0xFCED, 0xFD00)]),
     'fuelfix': (('FuelLaunchHook', 'FuelPriceHook', 'FuelPricePart', 'FuelEconomyPart', 'FuelStorePart'),
@@ -351,6 +354,16 @@ def main():
                     image, selected_areas = docking_layouts[values['rotationdriftfix']]
                 for start, end in selected_areas:
                     payload[start-base:end-base] = image[start-base:end-base]
+        if values['realsizes'] == 'yes':
+            fixed = parse(single['realsizes', 'yes'][1])[5].payload
+            target_symbols = single['ship', 'adder'][2] if values['ship'] == 'adder' else symbols
+            for model in ('Missile', 'CargoCanister'):
+                start = symbols['Ship'+model+'Blueprint']
+                end = symbols['Ship'+model+'Faces'] + reference_payload[start-base+5]*4
+                target = target_symbols['Ship'+model+'Blueprint']
+                for offset in range(end-start):
+                    if fixed[start-base+offset] != reference_payload[start-base+offset]:
+                        payload[target-base+offset] = fixed[start-base+offset]
         return b''.join(frame(b.flag, bytes(payload) if i == 5 else b.payload) for i, b in enumerate(blocks))
 
     singles = []

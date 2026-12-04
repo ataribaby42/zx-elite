@@ -2,6 +2,12 @@
 
 ZX Spectrum Elite 128k source reconstruction
 
+## xx.xx.2026 V1.5
+
+- Added realsizes=yes: missiles scaled to 30%, cargo canisters to 50%. Missiles and cargo canisters are no longer the size of a Cobra.
+- Adjusted model/detail distances and halved canister scoop range; missile proximity fuzes unchanged.
+- Extended stationrandomlaunchfix=yes to spawn station-launched ships ahead of the docking port.
+
 ## 19.11.2026 V1.4
 
 - compassflickerfix prevents the compass dot from flickering when the scanner redraws contacts, including after returning from a chart.

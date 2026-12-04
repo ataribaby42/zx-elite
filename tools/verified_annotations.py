@@ -110,6 +110,7 @@ ANNOTATIONS = {
     0xF470: ('LaunchSelectedShip', (
         'A=selected child type, IX=parent. Create the child at its parent position/orientation.',
         'Adjust launch orientation only for a non-station parent, then inherit parent hostility.',
+        'stationrandomlaunchfix=yes also moves station children ahead of the port; other parents keep their spawn position.',
         'On success IX=child, IY=parent and Z is set; NZ reports allocation failure.',)),
     0xF48A: ('AdjustChildLaunchOrientation', (
         'Alternate between two child-orientation adjustments using the toggle at L_F2C9.',

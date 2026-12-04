@@ -125,10 +125,28 @@ python tools/check_station_random_launch_fix.py
 
 The equivalent Python option is `--stationrandomlaunchfix yes`. The default
 `no` retains the original bytes, including the station's Python-only behaviour.
-The replacement is `src/station-random-launch-fix.asm`, conditionally included
-in `src/game.asm`. It occupies exactly **38 bytes at $F44A..$F46F**, requires
-no additional RAM, and leaves the shared allocator at `$F470` unchanged.
-Assembler assertions protect both boundaries. No other code or data moves.
+The selector replacement is `src/station-random-launch-fix.asm`, conditionally
+included in `src/game.asm`. It still occupies exactly **38 bytes at $F44A..$F46F**.
+The same option also enables `src/station-launch-placement.asm`: a three-byte
+call at `$F47C..$F47E` and the existing 92-byte area `$F48A..$F4E5`.
+All three parts have assembler boundary assertions. No code/data moves and no
+additional persistent RAM is used.
+
+Ships launched by a station (Vipers, Cobra/Python traders, and the special-mode
+Thargoid) now start about **288 coordinate units along its forward axis**.
+The port plane is at local z=160, so this places even the Python's 112-unit tail
+outside it. The offset follows the copied station orientation, including with
+`stationslotfix=yes`, and works without that option as well. Ship speed and
+orientation are retained. The position-only mover is called three times with
+a temporary speed of 48, then the original speed and registers are restored;
+its component rounding makes the displacement approximate, not a new game frame.
+
+The space comes from looping the original non-station child rotations in 56
+bytes, leaving 32 bytes for station placement and four padding bytes. The
+`AdjustChildLaunchOrientation` entry keeps its original address. Rock-hermit
+fighters, Thargons launched by Thargoids, capsules, canisters, debris and both
+AI/player missiles retain their original spawn positions and orientations.
+Missiles use a separate event path even when their parent is a station.
 
 The calm-station gate at `L_F846` permits only RNG results 0 and 1. That
 preceding RNG call uses carry=1, leaving an odd low seed byte. The original
@@ -159,8 +177,18 @@ states, not a guarantee of equal observed traffic in every play session.
 Police and hermit results are compared seed by seed with the original,
 including RNG call counts and final seed values. An additional 240 paired
 full-allocation cases cover actual blueprints, inherited hostility, parent
-restoration and full-slot failure; non-trader resulting game state matches
-the baseline. Reports are in `build/station-random-launch-check/`.
+restoration and full-slot failure; apart from the intended station-child
+coordinates, non-trader resulting game state matches the baseline. The former
+scratch register B is now preserved by the compact non-station rotation loop.
+There are also 504 station-placement cases with axial/rotated directions and
+coordinate sign crossings, 512 paired orientation cases, and 416 full dispatch
+comparisons for hermit fighters, Thargons, AI/player missiles, capsules, canisters
+and debris, including full slots. `--placement-only` runs these focused checks
+without repeating the seed sweeps. Reports are in
+`build/station-random-launch-check/`.
+The station-launch stack check reaches `$FFC6`, within the existing measured
+main-stack range, and also reserves the CPU's interrupt return address above
+the separate interrupt stack.
 
 ## Station slot fix
 
@@ -1300,6 +1328,13 @@ compacting the blueprint table, or use the start-up-only area described below.
 
 The stack depths are measured, not proved. Untraced paths may be deeper, so
 the two margins are kept as safety space rather than counted as free.
+
+### Real sizes
+
+`realsizes=yes` scales missiles to 30% and cargo canisters to 50%, adjusts
+rendering distances and halves only the canister scoop box. Missile proximity
+fuzes retain their original ranges. See [REAL-SIZES.md](REAL-SIZES.md) for
+quantization, memory layout and targeted checks.
 
 ### Persistently free bytes in the image
 

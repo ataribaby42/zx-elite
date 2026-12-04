@@ -279,7 +279,7 @@ assert $-ShipAsteroidFaces = 56
 ; Blueprint ID 4: Cargo canister; original address $63E5.
 ShipCargoCanisterBlueprint:
     defb $00 ; +0 cargo: scooped as random Food..Computers; no canister when killed
-    defb 20 ; +1 radius: near limit, target size, collision box
+    defb (20*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; +1 radius: near limit, target size, collision box
     defb $00 ; +2 AI laser fire chance in 256, halved below 256 kills
     defb 10 ; +3 vertices
     defb 15 ; +4 edges
@@ -288,7 +288,7 @@ ShipCargoCanisterBlueprint:
     defb 17 ; +7 energy: initial value and regeneration limit
     defw 0 ; +8 bounty in tenths of a credit
     defb $00 ; +$0A launches: none
-    defb 12 ; +$0B dot distance: wireframe while the depth high byte is lower
+    defb (12*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; +$0B dot distance: wireframe while the depth high byte is lower
     defw ShipCargoCanisterVertices-ShipCargoCanisterBlueprint ; +$0C
     defw ShipCargoCanisterEdges-ShipCargoCanisterBlueprint ; +$0E
     defw ShipCargoCanisterFaces-ShipCargoCanisterBlueprint ; +$10
@@ -299,20 +299,44 @@ ShipCargoCanisterBlueprint:
     defb 0 ; +$16 high byte of the award
 assert $-ShipCargoCanisterBlueprint = 23
 ShipCargoCanisterVertices:
-    defb $18,$10,$00,$1F,$10,$55,$18,$05,$0F,$1F,$10,$22,$18,$0D ; $63FC
+    defb (24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(16*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$1F,$10,$55 ; $63FC
+    defb (24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(5*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(15*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$1F,$10,$22 ; $6402
+    defb (24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(13*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $6408
 L_640A:
-    defb $09,$5F,$20,$33,$18,$0D,$09,$7F,$30,$44,$18,$05,$0F,$3F,$40,$55,$18,$10,$00,$9F,$51,$66,$18,$05 ; $640A
-    defb $0F,$9F,$21,$66,$18,$0D,$09,$DF,$32,$66,$18,$0D,$09,$FF,$43,$66,$18,$05,$0F,$BF,$54,$66 ; $6422
+    defb (9*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$5F,$20,$33,(24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(13*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $640A
+    defb (9*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$7F,$30,$44,(24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(5*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $6410
+    defb (15*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$3F,$40,$55,(24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(16*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $6416
+    defb (0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$9F,$51,$66,(24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(5*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $641C
+    defb (15*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$9F,$21,$66,(24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(13*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $6422
+    defb (9*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$DF,$32,$66,(24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(13*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $6428
+    defb (9*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$FF,$43,$66,(24*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(5*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator ; $642E
+    defb (15*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$BF,$54,$66 ; $6434
 assert $-ShipCargoCanisterVertices = 60
 ShipCargoCanisterEdges:
-    defb $1F,$00,$01,$10,$1F,$01,$02,$20,$1F,$02,$03,$30,$1F,$03,$04,$40 ; $6438
-    defb $1F,$00,$04,$50,$1F,$00,$05,$51,$1F,$01,$06,$21,$1F,$02,$07,$32 ; $6448
-    defb $1F,$03,$08,$43,$1F,$04,$09,$54,$1F,$05,$06,$61,$1F,$06,$07,$62 ; $6458
-    defb $1F,$07,$08,$63,$1F,$08,$09,$64,$1F,$09,$05,$65 ; $6468
+    defb $1F,$00,$01,$10 ; $6438
+    defb $1F,$01,$02,$20 ; $643C
+    defb $1F,$02,$03,$30 ; $6440
+    defb $1F,$03,$04,$40 ; $6444
+    defb $1F,$00,$04,$50 ; $6448
+    defb $1F,$00,$05,$51 ; $644C
+    defb $1F,$01,$06,$21 ; $6450
+    defb $1F,$02,$07,$32 ; $6454
+    defb $1F,$03,$08,$43 ; $6458
+    defb $1F,$04,$09,$54 ; $645C
+    defb $1F,$05,$06,$61 ; $6460
+    defb $1F,$06,$07,$62 ; $6464
+    defb $1F,$07,$08,$63 ; $6468
+    defb $1F,$08,$09,$64 ; $646C
+    defb $1F,$09,$05,$65 ; $6470
 assert $-ShipCargoCanisterEdges = 60
 ShipCargoCanisterFaces:
-    defb $60,$00,$00,$1F,$00,$29,$1E,$1F,$00,$12,$30,$5F,$00,$33,$00,$5F ; $6474
-    defb $00,$12,$30,$7F,$00,$29,$1E,$3F,$60,$00,$00,$9F ; $6484
+    defb (96*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$1F ; $6474
+    defb (0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(41*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(30*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$1F ; $6478
+    defb (0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(18*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(48*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$5F ; $647C
+    defb (0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(51*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$5F ; $6480
+    defb (0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(18*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(48*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$7F ; $6484
+    defb (0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(41*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(30*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$3F ; $6488
+    defb (96*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,(0*RealSizesCargoCanisterNumerator+RealSizesCargoCanisterDenominator/2)/RealSizesCargoCanisterDenominator,$9F ; $648C
 assert $-ShipCargoCanisterFaces = 28
 
 ; Blueprint ID 9: Cobra Mk III (trader record); original address $6490.
@@ -469,7 +493,7 @@ assert $-ShipFerDeLanceFaces = 40
 ; Blueprint ID 1: Missile; original address $67A6.
 ShipMissileBlueprint:
     defb $00 ; +0 cargo: scooped as random Food..Computers; no canister when killed
-    defb 40 ; +1 radius: near limit, target size, collision box
+    defb (40*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator ; +1 radius: near limit, target size, collision box
     defb $00 ; +2 AI laser fire chance in 256, halved below 256 kills
     defb 17 ; +3 vertices
     defb 24 ; +4 edges
@@ -478,7 +502,7 @@ ShipMissileBlueprint:
     defb 2 ; +7 energy: initial value and regeneration limit
     defw 0 ; +8 bounty in tenths of a credit
     defb $00 ; +$0A launches: none
-    defb 14 ; +$0B dot distance: wireframe while the depth high byte is lower
+    defb (14*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator ; +$0B dot distance: wireframe while the depth high byte is lower
     defw ShipMissileVertices-ShipMissileBlueprint ; +$0C
     defw ShipMissileEdges-ShipMissileBlueprint ; +$0E
     defw ShipMissileFaces-ShipMissileBlueprint ; +$10
@@ -489,24 +513,60 @@ ShipMissileBlueprint:
     defb 1 ; +$16 high byte of the award
 assert $-ShipMissileBlueprint = 23
 ShipMissileVertices:
-    defb $00,$00,$44,$1F,$10,$32,$08,$08,$24,$5F,$21,$54,$08,$08,$24,$1F,$32,$74,$08,$08,$24,$9F,$30,$76 ; $67BD
-    defb $08,$08,$24,$DF,$10,$65,$08,$08,$2C,$3F,$74,$88,$08,$08,$2C,$7F,$54,$88,$08,$08,$2C,$FF,$65,$88 ; $67D5
-    defb $08,$08,$2C,$BF,$76,$88,$0C,$0C,$2C,$28,$74,$88,$0C,$0C,$2C,$68,$54,$88,$0C,$0C,$2C,$E8,$65,$88 ; $67ED
-    defb $0C,$0C,$2C,$A8,$76,$88,$08,$08,$0C,$A8,$76,$77,$08,$08,$0C,$E8,$65,$66,$08,$08,$0C,$28,$74,$77 ; $6805
-    defb $08,$08,$0C,$68,$54,$55 ; $681D
+    defb (0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(68*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$1F,$10,$32 ; $67BD
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(36*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$5F,$21,$54 ; $67C3
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(36*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$1F,$32,$74 ; $67C9
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(36*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$9F,$30,$76 ; $67CF
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(36*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$DF,$10,$65 ; $67D5
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$3F,$74,$88 ; $67DB
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$7F,$54,$88 ; $67E1
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$FF,$65,$88 ; $67E7
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$BF,$76,$88 ; $67ED
+    defb (12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$20+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$74,$88 ; $67F3
+    defb (12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$60+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$54,$88 ; $67F9
+    defb (12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$E0+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$65,$88 ; $67FF
+    defb (12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(44*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$A0+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$76,$88 ; $6805
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$A0+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$76,$77 ; $680B
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$E0+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$65,$66 ; $6811
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$20+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$74,$77 ; $6817
+    defb (8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(12*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$60+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$54,$55 ; $681D
 assert $-ShipMissileVertices = 102
 ShipMissileEdges:
-    defb $1F,$00,$01,$21,$1F,$00,$02,$32,$1F,$00,$03,$30,$1F,$00,$04,$10 ; $6823
-    defb $1F,$01,$02,$24,$1F,$01,$04,$51,$1F,$03,$04,$60,$1F,$02,$03,$73 ; $6833
-    defb $1F,$02,$05,$74,$1F,$01,$06,$54,$1F,$04,$07,$65,$1F,$03,$08,$76 ; $6843
-    defb $1F,$07,$08,$86,$1F,$05,$08,$87,$1F,$05,$06,$84,$1F,$06,$07,$85 ; $6853
-    defb $08,$06,$0A,$85,$08,$05,$09,$87,$08,$08,$0C,$87,$08,$07,$0B,$85 ; $6863
-    defb $08,$09,$0F,$74,$08,$0A,$10,$54,$08,$0C,$0D,$76,$08,$0B,$0E,$65 ; $6873
+    defb $1F,$00,$01,$21 ; $6823
+    defb $1F,$00,$02,$32 ; $6827
+    defb $1F,$00,$03,$30 ; $682B
+    defb $1F,$00,$04,$10 ; $682F
+    defb $1F,$01,$02,$24 ; $6833
+    defb $1F,$01,$04,$51 ; $6837
+    defb $1F,$03,$04,$60 ; $683B
+    defb $1F,$02,$03,$73 ; $683F
+    defb $1F,$02,$05,$74 ; $6843
+    defb $1F,$01,$06,$54 ; $6847
+    defb $1F,$04,$07,$65 ; $684B
+    defb $1F,$03,$08,$76 ; $684F
+    defb $1F,$07,$08,$86 ; $6853
+    defb $1F,$05,$08,$87 ; $6857
+    defb $1F,$05,$06,$84 ; $685B
+    defb $1F,$06,$07,$85 ; $685F
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$06,$0A,$85 ; $6863
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$05,$09,$87 ; $6867
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$08,$0C,$87 ; $686B
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$07,$0B,$85 ; $686F
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$09,$0F,$74 ; $6873
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$0A,$10,$54 ; $6877
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$0C,$0D,$76 ; $687B
+    defb $00+(8*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$0B,$0E,$65 ; $687F
 assert $-ShipMissileEdges = 96
 ShipMissileFaces:
-    defb $40,$00,$10,$9F,$00,$40,$10,$5F,$40,$00,$10,$1F,$00,$40,$10,$1F ; $6883
-    defb $20,$00,$00,$1F,$00,$20,$00,$5F,$20,$00,$00,$9F,$00,$20,$00,$1F ; $6893
-    defb $00,$00,$B0,$3F ; $68A3
+    defb (64*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(16*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$9F ; $6883
+    defb (0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(64*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(16*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$5F ; $6887
+    defb (64*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(16*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$1F ; $688B
+    defb (0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(64*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(16*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$1F ; $688F
+    defb (32*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$1F ; $6893
+    defb (0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(32*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$5F ; $6897
+    defb (32*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$9F ; $689B
+    defb (0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(32*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$1F ; $689F
+    defb (0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(0*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,(176*RealSizesMissileNumerator+RealSizesMissileDenominator/2)/RealSizesMissileDenominator,$3F ; $68A3
 assert $-ShipMissileFaces = 36
 
 ; Blueprint ID 3: Alloy plate; original address $68A7.

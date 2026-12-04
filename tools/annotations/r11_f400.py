@@ -46,7 +46,11 @@ before the subtype is tested (subtype 5 calls it twice); the Viper path never do
 Toggle 1 (L_F4A2 three times): exchange the forward axis (InstanceAxisZ) and up axis
 (InstanceAxisY) components and reverse the side axis (InstanceAxisX), a half turn.
 Toggle 0 (L_F4BB): a quarter turn, new forward = -old up and new up = old forward.
-Only the high bytes of the axis words are moved; the fraction bytes stay in place."""),
+Only the high bytes of the axis words are moved; the fraction bytes stay in place.
+stationrandomlaunchfix=yes loops these same three transformations in 56 bytes,
+preserving BC and DE, and uses the remaining area for StationLaunchPlaceChild.
+Evidence: tools/check_station_random_launch_fix.py compares both branches and
+the complete hermit, Thargon, missile, capsule, cargo and debris spawn paths."""),
     0xF4A2: (None, 'verified', """
 One component of the toggle-1 turn: exchange the high bytes +$0A (forward axis) and +$10
 (up axis), invert the sign bit of +$16 (side axis), then IX += 2 for the next component.

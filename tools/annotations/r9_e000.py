@@ -390,6 +390,9 @@ the contact radius: blueprint +1; +256 for a missile (+$26 bit 0) whose target c
 +$25 is 0 (the player); $B4 for scoopable objects (+$26 bit 1: set with $0A on the
 canisters, capsules, splinters and alloy plates launched from a parent by L_F592 and
 L_F5B8, and on orphaned Thargons at L_F80C).
+realsizes=yes replaces only the radius selection and axis checks: missile contact
+keeps 40 (+256 when aimed at the player), and only canisters use scoop radius 90.
+The compact axis loop preserves BC, IX and IY. See tools/check_real_sizes.py.
 Scoopable objects below the player (y < 0) with FuelScoopsFitted are removed
 (energy 0, ReleaseTargetLocks) and, if CargoFreeSpace is nonzero, added through
 ScoopCargoItem: commodity (blueprint +0 >> 4) + 1 (capsule slaves, alloy plate

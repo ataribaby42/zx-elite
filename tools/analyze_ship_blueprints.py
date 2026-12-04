@@ -335,7 +335,13 @@ def defb(data: bytes) -> str:
     return "defb " + ",".join(f"${value:02X}" for value in data)
 
 
-def emit_data(lines: list[str], image: bytes, start: int, size: int, preferred_size: int) -> None:
+def scaled_byte(value: int, label: str) -> str:
+    return (f"({value}*RealSizes{label}Numerator+RealSizes{label}Denominator/2)"
+            f"/RealSizes{label}Denominator")
+
+
+def emit_data(lines: list[str], image: bytes, start: int, size: int, preferred_size: int,
+              scale_label=None, section=None) -> None:
     address = start
     end = start + size
     while address < end:
@@ -343,7 +349,21 @@ def emit_data(lines: list[str], image: bytes, start: int, size: int, preferred_s
             lines.append(EXTERNAL_DATA_LABELS[address] + ":")
         next_label = min((item for item in EXTERNAL_DATA_LABELS if address < item < end), default=end)
         count = min(preferred_size, end - address, next_label - address)
-        lines.append(f"    {defb(slice_at(image, GAME_BASE, address, count))} ; ${address:04X}")
+        data = slice_at(image, GAME_BASE, address, count)
+        if scale_label:
+            unit = 6 if section == 'Vertices' else 4
+            values = []
+            for index, value in enumerate(data, address-start):
+                field = index % unit
+                if section != 'Edges' and field < 3:
+                    values.append(scaled_byte(value, scale_label))
+                elif field == (0 if section == 'Edges' else 3) and value & 31 != 31:
+                    values.append(f"${value & 0xE0:02X}+" + scaled_byte(value & 31, scale_label))
+                else:
+                    values.append(f"${value:02X}")
+            lines.append('    defb ' + ','.join(values) + f' ; ${address:04X}')
+        else:
+            lines.append(f"    {defb(data)} ; ${address:04X}")
         address += count
 
 
@@ -409,11 +429,14 @@ def render_asm(image: bytes, records: list[dict]) -> str:
         if len(owners) != 1:
             raise ValueError(f"Blueprint {record['id']} has no unique geometry owner")
         owner = owners[0]
+        scale_label = record['label'] if record['id'] in (1, 4) else None
+        radius = scaled_byte(record['radius'], scale_label) if scale_label else str(record['radius'])
+        dot_distance = scaled_byte(record['dot_distance'], scale_label) if scale_label else str(record['dot_distance'])
         lines += [
             f"; Blueprint ID {record['id']}: {identity}; original address ${address:04X}.",
             f"Ship{record['label']}Blueprint:",
             f"    defb ${record['cargo_flags']:02X} ; {cargo_comment(record['cargo_flags'])}",
-            f"    defb {record['radius']} ; +1 radius: near limit, target size, collision box",
+            f"    defb {radius} ; +1 radius: near limit, target size, collision box",
             f"    defb ${record['laser_fire_chance']:02X} ; +2 AI laser fire chance in 256, halved below 256 kills",
             f"    defb {record['vertices']} ; +3 vertices",
             f"    defb {record['edges']} ; +4 edges",
@@ -422,7 +445,7 @@ def render_asm(image: bytes, records: list[dict]) -> str:
             f"    defb {record['energy']} ; +7 energy: initial value and regeneration limit",
             f"    defw {record['bounty_tenths_cr']} ; +8 bounty in tenths of a credit",
             f"    defb ${record['launch_flags']:02X} ; {launch_comment(record['launch_flags'])}",
-            f"    defb {record['dot_distance']} ; +$0B dot distance: wireframe while the depth high byte is lower",
+            f"    defb {dot_distance} ; +$0B dot distance: wireframe while the depth high byte is lower",
             f"    defw Ship{owner['label']}Vertices-Ship{record['label']}Blueprint ; +$0C",
             f"    defw Ship{owner['label']}Edges-Ship{record['label']}Blueprint ; +$0E",
         ]
@@ -458,7 +481,7 @@ def render_asm(image: bytes, records: list[dict]) -> str:
         for section, start, size, unit in sections:
             label = f"Ship{record['label']}{section}"
             lines.append(f"{label}:")
-            emit_data(lines, image, start, size, 4 * unit)
+            emit_data(lines, image, start, size, unit if scale_label else 4 * unit, scale_label, section)
             lines.append(f"assert $-{label} = {size}")
         lines.append("")
         if record['id'] == 17:

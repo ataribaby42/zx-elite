@@ -317,6 +317,9 @@ def emit_graphics(region, memory, labels, payload, provenance=None):
 # assembled only in the ELSE branch, so labels inside them exist only when the
 # option is off (except names that the replacement defines as well).
 OPTIONAL_REGIONS = [
+    (0xF47C, 0xF47F, 'STATION_RANDOM_LAUNCH_FIX'),
+    (0xF48A, 0xF4E6, 'STATION_RANDOM_LAUNCH_FIX'),
+    (0xEA56, 0xEA94, 'REAL_SIZES'),
     (0xF871, 0xF876, 'TRAFFIC_CONTROL'),
     (0xF882, 0xF8A2, 'TRAFFIC_CONTROL'),
     (0x7818, 0x781F, 'TRAFFIC_CONTROL'),
@@ -368,6 +371,9 @@ OPTIONAL_REGIONS = [
 # Options made of several parts: region start -> (macro or instruction, comment, limit
 # constant in src/options.asm; the start constant has Start in place of Limit).
 OPTION_PARTS = {
+    0xF47C: ('CALL StationLaunchPlaceChild', None, 'StationLaunchPlacementHookLimit'),
+    0xF48A: ('StationLaunchPlacementCode', None, 'StationLaunchPlacementLimit'),
+    0xEA56: ('RealSizesContactCode', None, 'RealSizesContactLimit'),
     0xF871: ('TrafficControlHookCode', None, 'TrafficControlHookLimit'),
     0xF882: ('TrafficControlProximityCode', None, 'TrafficControlProximityLimit'),
     0x7818: ('TrafficControlXYCode', None, 'TrafficControlXYLimit'),

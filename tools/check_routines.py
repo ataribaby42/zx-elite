@@ -78,7 +78,7 @@ OPTION_SYMBOLS = ('SHIP_ADDER', 'LASER_SINGLE', 'FONT_48', 'FONT_128FIX', 'FONT_
                   'FUEL_FIX', 'HYPERSPACE_DOCKING_FIX', 'AI_COURAGE_FIX',
                   'SCANNER_BLIP_FIX', 'COMPASS_FLICKER_FIX', 'STARDUST_FIX', 'MISSILE_TARGET_FIX', 'TEXT_FULL_STOP_FIX',
                   'IFF_UNIT', 'RANDOMIZED_SPAWN', 'ROTATION_DRIFT_FIX', 'COMPETITION_REMOVE',
-                  'DOCKING_ROTATION', 'TRAFFIC_CONTROL')
+                  'DOCKING_ROTATION', 'TRAFFIC_CONTROL', 'REAL_SIZES')
 OUTPUT = ROOT / 'build/routine-checks/verification.json'
 
 # Object instance fields (offsets inside a 39-byte slot; tools/annotations, docs/SHIPS.md)
